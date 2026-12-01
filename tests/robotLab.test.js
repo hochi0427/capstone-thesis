@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { assessRobot, emptyAssembly, validateInstallation } from '../src/game/robotLabLogic.js'
+import { robotComponents, robotMissions, robotSlots } from '../src/data/robotLab.js'
+import { assessRobot, compatibleSockets, emptyAssembly, validateInstallation } from '../src/game/robotLabLogic.js'
 import { useRobotLab } from '../src/composables/useRobotLab.js'
 
 const workingRobot = { head: 'nexo', body: 'volt', arms: 'flux', legs: 'orbi' }
@@ -11,7 +12,7 @@ test('an empty chassis cannot complete the mission', () => {
   assert.equal(result.success, false)
 })
 
-test('connector compatibility and build order require system knowledge', () => {
+test('connector compatibility and build order apply to every install', () => {
   assert.equal(validateInstallation(emptyAssembly(), 'zyron', 'body').ok, false)
   assert.equal(validateInstallation(emptyAssembly(), 'volt', 'head').ok, false)
   assert.equal(validateInstallation(emptyAssembly(), 'orbi', 'legs').ok, false)
@@ -43,24 +44,47 @@ test('only one complete configuration satisfies both roles’ requirements', () 
   assert.deepEqual(solutions, [{ body: 'volt', head: 'nexo', arms: 'flux', legs: 'orbi' }])
 })
 
-test('shared assembly survives role switches, rejected installs do not mutate it', () => {
-  const lab = useRobotLab()
+test('the bakery mission rewards precise placement and scores the energy limit separately from supply', () => {
+  const bakery = robotMissions.find(mission => mission.id === 'bakery')
+  const bakeryRobot = { ...workingRobot, head: 'halo', arms: 'axion' }
+  const result = assessRobot(bakeryRobot, bakery)
+  assert.equal(result.score, 100)
+  assert.equal(result.success, true)
+  assert.deepEqual(assessRobot(bakeryRobot, bakery), result)
+  assert.equal(assessRobot(workingRobot, bakery).score, 50)
+
+  const weakSource = assessRobot({ ...bakeryRobot, body: 'luma' }, bakery)
+  assert.equal(weakSource.checks.find(check => check.id === 'budget').ok, true)
+  assert.equal(weakSource.checks.find(check => check.id === 'power').ok, false)
+  assert.equal(weakSource.score, 75)
+})
+
+test('the guide socket map uses the same compatibility rules as installation', () => {
+  for (const part of robotComponents) {
+    const sockets = compatibleSockets(part)
+    const assembly = { ...workingRobot }
+    for (const slot of robotSlots) {
+      assembly[slot.id] = null
+      assert.equal(sockets.includes(slot), validateInstallation(assembly, part.id, slot.id).ok)
+      assembly[slot.id] = workingRobot[slot.id]
+    }
+  }
+  assert.deepEqual(compatibleSockets(robotComponents.find(part => part.id === 'zyron')), [])
+})
+
+test('rejected installs preserve the build', () => {
+  const lab = useRobotLab('builder')
   lab.selectedComponent.value = 'volt'
   lab.selectedSlot.value = 'body'
   lab.install()
-  lab.switchPlayer('B')
-  assert.equal(lab.assembly.value.body, 'volt')
-  assert.equal(lab.installedCount.value, 1)
-  assert.equal(lab.selectedComponent.value, null)
-  lab.selectedComponent.value = 'nexo'
-  lab.selectedSlot.value = 'head'
+  lab.selectedComponent.value = 'zyron'
   lab.install()
   assert.deepEqual(lab.assembly.value, { ...emptyAssembly(), body: 'volt' })
   assert.equal(lab.feedback.value.tone, 'caution')
 })
 
 test('replacing a weak source repairs the mission; removal and restart clear completion', () => {
-  const lab = useRobotLab()
+  const lab = useRobotLab('builder')
   for (const [slot, part] of [['body', 'luma'], ['legs', 'orbi'], ['arms', 'flux'], ['head', 'nexo']]) {
     lab.selectedComponent.value = part
     lab.selectedSlot.value = slot
@@ -81,6 +105,6 @@ test('replacing a weak source repairs the mission; removal and restart clear com
   assert.equal(lab.assembly.value.body, 'volt')
   lab.reset()
   assert.deepEqual(lab.assembly.value, emptyAssembly())
-  assert.equal(lab.player.value, 'A')
+  assert.equal(lab.stage.value, 'workbench')
   assert.equal(lab.installedCount.value, 0)
 })

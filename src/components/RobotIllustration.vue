@@ -1,8 +1,8 @@
 <script setup>
-defineProps({ assembly: Object, activated: Boolean })
+defineProps({ assembly: Object, activated: Boolean, mission: String, showSockets: Boolean })
 </script>
 <template>
-  <svg class="lab-robot" :class="{ activated }" viewBox="0 0 440 440" role="img" :aria-label="activated ? 'Your activated robot holding the fragile cargo' : 'Robot chassis showing installed and empty modules'">
+  <svg class="lab-robot" :class="{ activated }" viewBox="0 0 440 440" role="img" :aria-label="activated ? (mission === 'bakery' ? 'Your activated robot holding the baking tray' : 'Your activated robot holding the fragile cargo') : 'Robot chassis showing installed and empty modules'">
     <defs>
       <pattern id="lab-grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#a7b5ab" opacity=".3"/></pattern>
       <linearGradient id="lab-body" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffcf0"/><stop offset="1" stop-color="#e9e3cd"/></linearGradient>
@@ -39,7 +39,8 @@ defineProps({ assembly: Object, activated: Boolean })
         <path d="M148 220c-32-9-46 17-38 42l19 34M292 220c32-9 46 17 38 42l-19 34" fill="none" stroke="#527269" stroke-width="22" stroke-linecap="round"/>
         <path d="M148 220c-32-9-46 17-38 42l19 34M292 220c32-9 46 17 38 42l-19 34" fill="none" stroke="#d49d7c" stroke-width="15" stroke-linecap="round"/>
         <path d="M127 282v25h25M313 282v25h-25" fill="none" stroke="#527269" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-        <g class="robot-cargo"><rect x="174" y="304" width="92" height="43" rx="8" fill="#f8efd4" stroke="#b99d66" stroke-width="2"/><path d="M187 324h66" stroke="#d9c594" stroke-width="2"/><path d="m214 310 7 8-6 8 9 9" fill="none" stroke="#c59b61" stroke-width="2"/><path d="M166 341h108" stroke="#527269" stroke-width="6" stroke-linecap="round"/></g>
+        <g v-if="mission === 'bakery'"><rect x="166" y="326" width="108" height="17" rx="5" fill="#ead49d" stroke="#ae8e54" stroke-width="2"/><path d="M180 326a10 10 0 0 1 20 0m10 0a10 10 0 0 1 20 0m10 0a10 10 0 0 1 20 0" fill="#ca9c63" stroke="#ae8e54" stroke-width="2"/></g>
+        <g v-else><rect x="174" y="304" width="92" height="43" rx="8" fill="#f8efd4" stroke="#b99d66" stroke-width="2"/><path d="M187 324h66" stroke="#d9c594" stroke-width="2"/><path d="m214 310 7 8-6 8 9 9" fill="none" stroke="#c59b61" stroke-width="2"/><path d="M166 341h108" stroke="#527269" stroke-width="6" stroke-linecap="round"/></g>
       </g>
       <g v-else class="ghost-module"><path d="M143 220c-41-2-50 26-32 64M297 220c41-2 50 26 32 64"/><circle cx="113" cy="300" r="14"/><circle cx="327" cy="300" r="14"/></g>
       <!-- Movement module -->
@@ -50,6 +51,11 @@ defineProps({ assembly: Object, activated: Boolean })
         <path d="M171 370v14M183 369v16M195 370v14M242 370v14M254 369v16M266 370v14" stroke="#9bb3a2" stroke-width="3" stroke-linecap="round"/>
       </g>
       <g v-else class="ghost-module"><rect x="161" y="348" width="47" height="48" rx="17"/><rect x="232" y="348" width="47" height="48" rx="17"/></g>
+    </g>
+    <g v-if="showSockets" aria-hidden="true" class="socket-markers">
+      <path d="M135 59h17l42 53M305 148h-18l-47 105M135 245h31l-37 55M305 342h-16l-30 29"/>
+      <circle cx="194" cy="112" r="6"/><circle cx="240" cy="253" r="6"/>
+      <circle cx="129" cy="300" r="6"/><circle cx="259" cy="371" r="6"/>
     </g>
     <g v-if="activated" class="activation-spark" stroke="#c09b43" stroke-width="3" stroke-linecap="round"><path d="M98 94v14M91 101h14M341 153v14M334 160h14M328 69v10M323 74h10"/></g>
   </svg>
@@ -63,6 +69,8 @@ defineProps({ assembly: Object, activated: Boolean })
 .activated .activation-ring { stroke-dasharray: 4 6; opacity: .5; }
 .activated .power-light { animation: lab-pulse 1.8s ease-in-out infinite; }
 .activation-spark { animation: lab-spark .8s ease-out; }
+.socket-markers { fill: #fffdf7; stroke: #386b5f; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.socket-markers path { fill: none; }
 @keyframes lab-wake { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-8px); } 65% { transform: translateY(2px); } }
 @keyframes lab-blink { 0%, 44%, 48%, 100% { transform: scaleY(1); } 46% { transform: scaleY(.12); } }
 @keyframes lab-pulse { 50% { opacity: .4; } }
