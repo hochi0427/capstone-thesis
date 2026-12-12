@@ -1,5 +1,5 @@
 <script setup>
-import { nextTick, ref } from 'vue'
+import { nextTick, ref, watch } from 'vue'
 import { brainstormingContent, brainstormingIdeas, designPrinciples, howMightWe, ideationContent, potentialGameThemes, supportingTheories } from '../data/ideation'
 
 const steps = ['Design Foundation', 'Design Challenges', 'Theory & Evidence', 'Ideation']
@@ -9,6 +9,10 @@ const activeIdea = ref(null)
 const stepButtons = ref([])
 const stepNavigation = ref(null)
 const principlesById = Object.fromEntries(designPrinciples.map(principle => [principle.id, principle]))
+const props = defineProps({ linkedAnchor: String })
+watch(() => props.linkedAnchor, anchor => {
+  if (supportingTheories.some(theory => theory.id === anchor)) activeStep.value = 2
+}, { immediate: true })
 
 async function selectStep(index, focus = false, scroll = false) {
   if (index < 0 || index >= steps.length) return
@@ -78,13 +82,13 @@ function navigateSteps(event) {
     </section>
 
     <section v-show="activeStep === 2" id="ideation-panel-2" class="ideation-panel" role="tabpanel" aria-labelledby="ideation-step-2" tabindex="0">
-      <header class="panel-heading"><h4>Relevant Theory, Evidence &amp; Approaches</h4><p>Potential Supporting Theories <span class="ideation-badge">Preliminary</span></p></header>
+      <header class="panel-heading"><h4>Theory &amp; Evidence</h4></header>
       <div class="ideation-grid">
-        <article v-for="theory in supportingTheories" :key="theory.id" class="theory-card">
-          <div class="theory-heading"><p class="ideation-kicker">Theory {{ theory.id }}</p><span class="ideation-badge">{{ theory.status }}</span></div>
+        <article v-for="theory in supportingTheories" :id="theory.id" :key="theory.id" class="theory-card" tabindex="-1">
+          <p class="ideation-kicker">{{ theory.label }}</p>
           <h5>{{ theory.title }}</h5>
-          <dl><dt>Focus</dt><dd>{{ theory.focus }}</dd></dl>
-          <details class="related-principles"><summary>Potential Connection</summary><p>{{ theory.connection }}</p></details>
+          <p class="theory-description">{{ theory.description }}</p>
+          <a class="paper-link" :href="`?milestone=4#research-note-${theory.referenceId}`">View source</a>
         </article>
       </div>
     </section>
@@ -173,11 +177,7 @@ summary { cursor: pointer; color: #9d4b34; }
 .related-principles ul { margin: 10px 0 0; padding-left: 18px; }
 .related-principles li + li { margin-top: 6px; }
 .related-principles p { margin: 10px 0 0; }
-.theory-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
-.theory-heading .ideation-kicker { margin: 0; }
-.theory-card dl { margin: 12px 0 0; }
-.theory-card dt { font-size: .8125rem; font-weight: 600; color: #783f2d; }
-.theory-card dd { margin: 4px 0 0; font-size: .9375rem; }
+.theory-description { margin: 12px 0 0; font-size: .9375rem; line-height: 1.65; }
 .section-intro { margin: 0 0 16px; font-size: .9375rem; }
 .idea-choices { display: flex; flex-wrap: wrap; gap: 8px; }
 .idea-choice { display: flex; align-items: baseline; gap: 8px; padding: 10px 12px; min-height: 44px; max-width: 100%; border: 1px solid #e4d5c6; border-radius: 10px; background: #fffaf4; color: #554138; font: inherit; font-size: .875rem; text-align: left; cursor: pointer; }

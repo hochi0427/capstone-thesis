@@ -58,7 +58,7 @@ watch(() => props.questionId, async () => {
       </details>
       <template v-if="sections.length">
         <section v-for="(section, sectionIndex) in sections" :key="`${question.id}-${sectionIndex}`" :class="{ 'findings-reflection': section.reflection }" class="findings-section">
-          <h6 v-if="section.heading">{{ section.heading }}</h6>
+          <h6 v-if="section.heading" :id="section.id" :tabindex="section.id ? -1 : undefined">{{ section.heading }}</h6>
           <p v-for="(paragraph, paragraphIndex) in section.paragraphs" :key="paragraphIndex">{{ paragraph }}</p>
           <component :is="section.ordered ? 'ol' : 'ul'" v-if="section.bullets?.length"><li v-for="(bullet, bulletIndex) in section.bullets" :key="bulletIndex">{{ bullet }}</li></component>
           <p v-if="section.conclusion">{{ section.conclusion }}</p>

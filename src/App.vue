@@ -1,5 +1,5 @@
 <script setup>
-import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { tabs, milestones, m1Content, researchPapers } from './data/thesisData'
 import ProjectPlan from './components/ProjectPlan.vue'
 import ResearchPlan from './components/ResearchPlan.vue'
@@ -10,7 +10,14 @@ const RobotLab = defineAsyncComponent(() => import('./components/RobotLab.vue'))
 const isRobotLab = new URLSearchParams(window.location.search).get('prototype') === 'robot-lab'
 const robotLabUrl = `${import.meta.env.BASE_URL}?prototype=robot-lab`
 
-const activeTab = ref('repository')
+const noteAnchors = new Set(researchPapers.filter(paper => paper.id).map(paper => `research-note-${paper.id}`))
+const milestoneAnchors = new Set(researchPapers.flatMap(paper => paper.usedIn?.anchor ? [paper.usedIn.anchor] : []))
+function anchorFromUrl() {
+  const anchor = window.location.hash.slice(1)
+  return noteAnchors.has(anchor) || milestoneAnchors.has(anchor) ? anchor : ''
+}
+const linkedAnchor = ref(anchorFromUrl())
+const activeTab = ref(noteAnchors.has(linkedAnchor.value) ? 'research' : 'repository')
 const selectedTag = ref('')
 const referenceReturn = ref(null)
 const researchTags = [...new Set(researchPapers.flatMap(paper => paper.tags ?? []))]
@@ -42,23 +49,48 @@ const conceptMapImage = `${import.meta.env.BASE_URL}images/cps-concept-map.png`
 
 function syncMilestoneFromUrl() {
   selectedMilestone.value = milestoneFromUrl()
+  const anchor = anchorFromUrl()
+  if (anchor === linkedAnchor.value) return
+  linkedAnchor.value = anchor
+  activeTab.value = noteAnchors.has(anchor) ? 'research' : 'repository'
+  if (activeTab.value === 'research') selectedTag.value = ''
+  referenceReturn.value = null
+  revealLinkedSection()
 }
 
+async function revealLinkedSection() {
+  if (!linkedAnchor.value || isRobotLab) return
+  await nextTick()
+  const target = document.getElementById(linkedAnchor.value)
+  target?.scrollIntoView({ block: 'center' })
+  target?.focus({ preventScroll: true })
+}
+
+onMounted(revealLinkedSection)
 window.addEventListener('popstate', syncMilestoneFromUrl)
+window.addEventListener('hashchange', syncMilestoneFromUrl)
 onBeforeUnmount(() => {
   window.removeEventListener('popstate', syncMilestoneFromUrl)
+  window.removeEventListener('hashchange', syncMilestoneFromUrl)
 })
 
 function selectTab(tab) {
   activeTab.value = tab.id
+  if (!linkedAnchor.value) return
+  linkedAnchor.value = ''
+  const url = new URL(window.location.href)
+  url.hash = ''
+  window.history.pushState(null, '', url)
 }
 
 function selectMilestone(milestone) {
   selectedMilestone.value = milestone
 
   const url = new URL(window.location.href)
-  if (url.searchParams.get('milestone') !== String(milestone.id)) {
+  if (url.searchParams.get('milestone') !== String(milestone.id) || linkedAnchor.value) {
     url.searchParams.set('milestone', milestone.id)
+    if (linkedAnchor.value) url.hash = ''
+    linkedAnchor.value = ''
     window.history.pushState(null, '', url)
   }
 }
@@ -269,9 +301,9 @@ function selectMilestone(milestone) {
             </div>
 
             <ProjectPlan v-else-if="selectedMilestone.id === 2" />
-            <ResearchPlan v-else-if="selectedMilestone.id === 3" @reference="openReference" />
+            <ResearchPlan v-else-if="selectedMilestone.id === 3" :linked-anchor="linkedAnchor" @reference="openReference" />
 
-            <Ideation v-else-if="selectedMilestone.id === 4" />
+            <Ideation v-else-if="selectedMilestone.id === 4" :linked-anchor="linkedAnchor" />
 
             <div v-else-if="selectedMilestone.id === 5" class="m1-content">
               <section class="m1-section">
@@ -334,7 +366,7 @@ function selectMilestone(milestone) {
         <div class="research-list">
           <article
             v-for="paper in filteredPapers"
-            :key="paper.citation"
+            :key="paper.id ?? paper.citation"
             :id="paper.id ? `research-note-${paper.id}` : undefined"
             tabindex="-1"
             class="research-card"
@@ -344,10 +376,16 @@ function selectMilestone(milestone) {
                 <template v-for="(part, index) in paper.citationParts" :key="index"><em v-if="part.italic">{{ part.text }}</em><template v-else>{{ part.text }}</template></template>
               </template>
               <template v-else>{{ paper.citation }}</template>
+              <template v-if="paper.usedIn">{{ ' ' + paper.url }}</template>
             </p>
             <div v-if="paper.tags?.length" class="direction-items" aria-label="Research topics">
               <span v-for="tag in paper.tags" :key="tag">{{ tag }}</span>
             </div>
+            <p v-if="paper.usedIn" class="research-used-in">
+              <strong>Used in</strong>
+              <a v-if="paper.usedIn.anchor" :href="`?milestone=${paper.usedIn.milestone}#${paper.usedIn.anchor}`">{{ paper.usedIn.label }}</a>
+              <span v-else>{{ paper.usedIn.label }}</span>
+            </p>
 
             <a
               v-if="paper.url"
@@ -356,7 +394,7 @@ function selectMilestone(milestone) {
               target="_blank"
               rel="noopener noreferrer"
             >
-              View Paper <span aria-hidden="true">→</span>
+              {{ paper.linkLabel ?? 'View Paper' }} <span aria-hidden="true">→</span>
             </a>
           </article>
         </div>

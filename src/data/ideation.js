@@ -65,18 +65,18 @@ export const howMightWe = [
 
 export const supportingTheories = [
   {
-    id: '01',
-    title: 'Social Constructivism',
-    focus: 'Learning through social interaction, dialogue, and shared meaning-making.',
-    connection: 'This perspective may help explain how learners develop understanding through communication, negotiation of meaning, and collaboration.',
-    status: 'To Be Explored'
+    id: 'primary-learning-lens',
+    label: 'Primary Learning Lens',
+    title: 'A Situated Perspective on Learning',
+    description: 'Informed by Brown et al. (1989), Two Minds One Bot gives graduate students a low-stakes simulated task in which to practice collaborative problem solving. The Builder and Component Guide use different information and tools to complete a shared robot-building mission. The long-term goal is for players to apply the collaboration strategies they practice in the game to their own interdisciplinary projects.',
+    referenceId: 'brown-1989'
   },
   {
-    id: '02',
-    title: 'Social Interdependence Theory',
-    focus: 'How the structure of goals and interdependence among group members influences collaborative behavior.',
-    connection: 'This theory may inform the design of shared goals, complementary contributions, and cooperative learning activities.',
-    status: 'To Be Explored'
+    id: 'secondary-learning-lens',
+    label: 'Secondary Learning Lens',
+    title: 'Social Constructivism',
+    description: 'The game gives players opportunities to develop a shared understanding through dialogue. Players can clarify unfamiliar terms, explain their reasoning, and use field-test feedback to refine their decisions together. Chan and van Aalst’s (2018) work on knowledge building informs the emphasis on jointly improving ideas.',
+    referenceId: 'chan-van-aalst-2018'
   }
 ]
 

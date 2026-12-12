@@ -37,6 +37,7 @@ export const researchStages = [
         findings: {
           "sections": [
             {
+              "id": "cps-skills",
               "heading": "CPS Skills Framework",
               "paragraphs": [
                 "In Chapter 14 of The Nature of Problem Solving, Care and Griffin (2017) introduce a CPS framework based on Hesse et al. (2015), which divides CPS skills into two main categories: social skills and cognitive skills. Social skills include participation, perspective taking, and social regulation. Participation means actively joining the discussion and contributing to the task. Perspective taking is about understanding what others know, think, or need, and adjusting how we communicate or act. Social regulation focuses on how team members work together, such as negotiating, understanding each other’s strengths and weaknesses, and sharing responsibilities."

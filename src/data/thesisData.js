@@ -8,30 +8,81 @@ export const tabs = [
 export const researchPapers = [
   {
     id: 'horn-2023',
-    title: 'Expert and non-expert at the same time: Knowledge integration processes and dynamics in interdisciplinary teamwork',
-    authors: 'Horn, A., Urias, E., Klein, J. T., Hess, A., & Zweekhorst, M. B. M.',
-    year: 2023,
-    journal: 'Sustainability Science',
-    volume: 18,
-    pages: '2357–2371',
-    citation: 'Horn, A., Urias, E., Klein, J. T., Hess, A., & Zweekhorst, M. B. M. (2023). Expert and non-expert at the same time: Knowledge integration processes and dynamics in interdisciplinary teamwork. Sustainability Science, 18, 2357–2371. https://doi.org/10.1007/s11625-023-01365-6',
     citationParts: [
       { text: 'Horn, A., Urias, E., Klein, J. T., Hess, A., & Zweekhorst, M. B. M. (2023). Expert and non-expert at the same time: Knowledge integration processes and dynamics in interdisciplinary teamwork. ' },
       { text: 'Sustainability Science, 18', italic: true },
-      { text: ', 2357–2371. https://doi.org/10.1007/s11625-023-01365-6' }
+      { text: '(5), 2357–2371.' }
     ],
-    tags: ['Stage 02', "Master's Students", 'Interdisciplinary Collaboration', 'Relative Expertise', 'Knowledge Integration', 'Epistemic Competencies', 'Team Dynamics'],
+    tags: ['Stage 02', 'Interdisciplinary Collaboration', 'Relative Expertise', 'Knowledge Integration', 'Epistemic Competencies', 'Team Dynamics'],
+    usedIn: { label: 'M3 → Identifying the Target Audience', milestone: 3, anchor: 'rp-stage-2' },
     url: 'https://doi.org/10.1007/s11625-023-01365-6'
   },
   {
-    citation: 'Care, E., & Griffin, P. (2017). Assessment of collaborative problem-solving processes. In The nature of problem solving: Using research to inspire 21st century learning (pp. 227–243). OECD Publishing.',
+    id: 'care-griffin-2017',
     citationParts: [
-      { text: 'Care, E., & Griffin, P. (2017). Assessment of collaborative problem-solving processes. In ' },
+      { text: 'Care, E., & Griffin, P. (2017). Assessment of collaborative problem-solving processes. In B. Csapó & J. Funke (Eds.), ' },
       { text: 'The nature of problem solving: Using research to inspire 21st century learning', italic: true },
       { text: ' (pp. 227–243). OECD Publishing.' }
     ],
-    tags: ['CPS', 'CPS Framework', 'Social Skills', 'Cognitive Skills', 'Collaborative Problem Solving'],
-    url: 'https://www.oecd.org/en/publications/pisa-2015-assessment-and-analytical-framework_9789264281820-en.html'
+    tags: ['Stage 01', 'CPS Framework', 'Social Skills', 'Cognitive Skills', 'CPS Assessment'],
+    usedIn: { label: 'M3 → Understanding Collaborative Problem Solving', milestone: 3, anchor: 'rp-stage-1' },
+    url: 'https://doi.org/10.1787/9789264273955-16-en'
+  },
+  {
+    id: 'brown-1989',
+    citationParts: [
+      { text: 'Brown, J. S., Collins, A., & Duguid, P. (1989). Situated cognition and the culture of learning. ' },
+      { text: 'Educational Researcher, 18', italic: true },
+      { text: '(1), 32–42.' }
+    ],
+    tags: ['Situated Cognition', 'Learning in Context'],
+    usedIn: { label: 'M4 → Theory & Evidence → Primary Learning Lens', milestone: 4, anchor: 'primary-learning-lens' },
+    url: 'https://doi.org/10.3102/0013189X018001032'
+  },
+  {
+    id: 'chan-van-aalst-2018',
+    citationParts: [
+      { text: 'Chan, C. K. K., & van Aalst, J. (2018). Knowledge building: Theory, design, and analysis. In F. Fischer, C. E. Hmelo-Silver, S. R. Goldman, & P. Reimann (Eds.), ' },
+      { text: 'International handbook of the learning sciences', italic: true },
+      { text: ' (pp. 295–307). Routledge.' }
+    ],
+    tags: ['Knowledge Building', 'Shared Understanding', 'Idea Improvement'],
+    usedIn: { label: 'M4 → Theory & Evidence → Secondary Learning Lens', milestone: 4, anchor: 'secondary-learning-lens' },
+    url: 'https://doi.org/10.4324/9781315617572-29'
+  },
+  {
+    id: 'hesse-2015',
+    citationParts: [
+      { text: 'Hesse, F., Care, E., Buder, J., Sassenberg, K., & Griffin, P. (2015). A framework for teachable collaborative problem solving skills. In P. Griffin & E. Care (Eds.), ' },
+      { text: 'Assessment and teaching of 21st century skills: Methods and approach', italic: true },
+      { text: ' (pp. 37–56). Springer.' }
+    ],
+    tags: ['Stage 01', 'CPS Framework', 'Social Skills', 'Cognitive Skills'],
+    usedIn: { label: 'M3 → Understanding Collaborative Problem Solving → CPS Skills', milestone: 3, anchor: 'cps-skills' },
+    url: 'https://doi.org/10.1007/978-94-017-9395-7_2'
+  },
+  {
+    id: 'mayer-2020',
+    citationParts: [
+      { text: 'Mayer, R. E. (2020). ' },
+      { text: 'Multimedia learning', italic: true },
+      { text: ' (3rd ed.). Cambridge University Press.' }
+    ],
+    tags: ['Multimedia Learning', 'Signaling', 'Pre-training', 'Personalization'],
+    usedIn: { label: 'M5 → Media and Technology Choices' },
+    linkLabel: 'View Book',
+    url: 'https://doi.org/10.1017/9781316941355'
+  },
+  {
+    id: 'plass-2015',
+    citationParts: [
+      { text: 'Plass, J. L., Homer, B. D., & Kinzer, C. K. (2015). Foundations of game-based learning. ' },
+      { text: 'Educational Psychologist, 50', italic: true },
+      { text: '(4), 258–283.' }
+    ],
+    tags: ['Game-Based Learning', 'Challenge–Response–Feedback', 'Social Context'],
+    usedIn: { label: 'M5 → Design Principles and Learning Strategies' },
+    url: 'https://doi.org/10.1080/00461520.2015.1122533'
   },
   {
     citation:

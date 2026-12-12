@@ -4,6 +4,7 @@ import { researchStages, researchStatusLabels, stageResearchStatus } from '../da
 import ResearchFindings from './ResearchFindings.vue'
 
 const emit = defineEmits(['reference'])
+const props = defineProps({ linkedAnchor: String })
 const root = ref(null)
 const popup = ref(null)
 const active = ref(null)
@@ -20,6 +21,9 @@ function selectFinding(id) {
   close()
   selectedId.value = id
 }
+watch(() => props.linkedAnchor, anchor => {
+  if (anchor === 'cps-skills') selectFinding('Q2')
+}, { immediate: true })
 const inline = ref(false)
 const position = ref({ visibility: 'hidden' })
 const revealed = ref(new Set())
@@ -174,7 +178,7 @@ onBeforeUnmount(() => {
               <p class="rp-label">STAGE {{ String(stage.id).padStart(2, '0') }}</p>
               <span class="rp-status" :class="`rp-status-${stageResearchStatus(stage)}`">{{ researchStatusLabels[stageResearchStatus(stage)] }}</span>
             </div>
-            <h5 :id="`rp-stage-${stage.id}`">{{ stage.title }}</h5>
+            <h5 :id="`rp-stage-${stage.id}`" tabindex="-1">{{ stage.title }}</h5>
             <p class="rp-description">{{ stage.description }}</p>
             <p class="rp-label rp-question-label">RESEARCH QUESTIONS</p>
             <div v-for="q in stage.questions" :key="q.id" class="rp-question-row">
